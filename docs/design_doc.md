@@ -1,0 +1,28 @@
+# BioTrove Species Classifier - Design Document
+
+## 1. Problem Statement
+Build an image classifier that identifies the species of a biodiversity
+image (10 classes), using a pretrained CNN fine-tuned on a subset of the
+BioTrove dataset, and serve it through a REST API in a Docker container.
+
+## 2. Data
+Source: Kaggle competition "biotrove-clustering" (BioTrove subset).
+49,633 images with a family-level taxonomic label (179 families spanning
+plants, fungi, lichens, insects, fish and birds).
+Subset used: 10 families, 400 images each (4,000 images), selected as the
+10 largest families by image count.
+Known issues: images are wild photographs with varying framing; in some the
+target organism is small or absent, so labels are noisy. Visually similar
+families (e.g. two lichen families, two dragonfly families) are expected to be
+the main source of confusion.
+
+
+## 3. Modeling
+Backbone: ResNet18 pretrained on ImageNet, final layer replaced with a
+10-class head. Split: stratified 70/15/15 (seed 42).
+Phase 1 (head only, 5 epochs, lr 1e-3): val accuracy 86.2%.
+Phase 2 (full fine-tune, 5 epochs, lr 1e-4): best val accuracy 92.3%.
+Final test accuracy: 90.3% (macro F1 0.903).
+Observation: training accuracy reached 97.7% while validation accuracy
+peaked at epoch 3, indicating overfitting; the best-validation checkpoint
+is used.
