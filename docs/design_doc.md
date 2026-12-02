@@ -26,3 +26,15 @@ Final test accuracy: 90.3% (macro F1 0.903).
 Observation: training accuracy reached 97.7% while validation accuracy
 peaked at epoch 3, indicating overfitting; the best-validation checkpoint
 is used.
+
+
+## 4. Error Analysis
+Test accuracy 89.8% (539/600). Most errors fall into two visually similar
+pairs: Epinephelidae/Acanthuridae (15 errors, both reef fish) and
+Physciaceae/Lobariaceae (12 errors, both lichens). Betulaceae errors are
+spread across several classes. Inspection of misclassified images shows
+many are photos where the organism is small, partly hidden, a close-up of
+one body part, or absent (e.g. microscope slides, forest trails), i.e. noisy
+labels rather than purely model failures.
+Next steps: higher-resolution input, stronger augmentation, cleaning
+low-quality images, and a confidence-gap rule for the "uncertain" flag.
