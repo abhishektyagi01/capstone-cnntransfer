@@ -10,6 +10,7 @@ fungi, plants). Served via FastAPI, packaged in Docker, deployed on Render.
 - Test accuracy: 89.8% (539/600), 10 balanced classes
 - Head-only baseline: 86.2% val accuracy; full fine-tune: 92.3% best val
 - Main confusions: two reef-fish families, two lichen families (see docs/confusion_matrix.png)
+- API latency on free-tier CPU: about 4.4 s median end-to-end.
 
 ## Architecture
 Kaggle data -> train (PyTorch, Kaggle GPU) -> model.pt -> FastAPI -> Docker -> Render -> client
@@ -35,6 +36,7 @@ curl -X POST "https://capstone-cnntransfer.onrender.com/predict?top_k=3" \
 ```
 
 ## Run locally
+Run tests with python -m pytest.
 ```bash
 python -m venv venv && venv\Scripts\activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
