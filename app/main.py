@@ -3,9 +3,10 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from app.inference import Predictor
 
 MAX_BYTES = 5 * 1024 * 1024      # 5 MB upload limit
-LOW_CONFIDENCE = 0.4
+LOW_CONFIDENCE = 0.4             # top-1 below this is flagged uncertain
+MIN_MARGIN = 0.2                 # top-1 minus top-2 below this is flagged uncertain
 
-app = FastAPI(title="BioTrove Family Classifier", version="1.0")
+app = FastAPI(title="BioTrove Family Classifier", version="1.1")
 
 # Loaded once at startup, not on every request
 predictor = Predictor(
@@ -26,16 +27,12 @@ async def predict(file: UploadFile = File(...), top_k: int = 3):
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "Image too large (max 5 MB)")
     try:
-        preds = predictor.predict(data, top_k)
+        preds = predictor.predict(data, max(top_k, 2))
     except Exception:
         raise HTTPException(400, "Could not read the image file")
 
     uncertain = (
-    preds[0]["confidence"] < LOW_CONFIDENCE
-    or (len(preds) > 1 and preds[0]["confidence"] - preds[1]["confidence"] < 0.2))
-    
-    return {
-        "predictions": preds,
-        "uncertain": preds[0]["confidence"] < LOW_CONFIDENCE,
-    }
-
+        preds[0]["confidence"] < LOW_CONFIDENCE
+        or preds[0]["confidence"] - preds[1]["confidence"] < MIN_MARGIN
+    )
+    return {"predictions": preds[:top_k], "uncertain": uncertain}
