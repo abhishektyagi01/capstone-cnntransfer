@@ -29,7 +29,13 @@ async def predict(file: UploadFile = File(...), top_k: int = 3):
         preds = predictor.predict(data, top_k)
     except Exception:
         raise HTTPException(400, "Could not read the image file")
+
+    uncertain = (
+    preds[0]["confidence"] < LOW_CONFIDENCE
+    or (len(preds) > 1 and preds[0]["confidence"] - preds[1]["confidence"] < 0.2))
+    
     return {
         "predictions": preds,
         "uncertain": preds[0]["confidence"] < LOW_CONFIDENCE,
     }
+

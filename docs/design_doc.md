@@ -38,3 +38,17 @@ one body part, or absent (e.g. microscope slides, forest trails), i.e. noisy
 labels rather than purely model failures.
 Next steps: higher-resolution input, stronger augmentation, cleaning
 low-quality images, and a confidence-gap rule for the "uncertain" flag.
+
+## 5. Deployment
+Packaged as a Docker image (python:3.12-slim, CPU-only PyTorch) serving a
+FastAPI app on port 8000. Deployed on Render.com (Docker SDK).
+Endpoints: GET /health, POST /predict (JPEG/PNG, max 5 MB, top_k),
+GET /docs. Low-confidence predictions are flagged with "uncertain".
+Limitations: free tier cold starts; CPU-only inference.
+Hugging Face Docker Spaces required a paid plan, which is a real trade-off in the deployment decision.
+
+
+Success metrics: test accuracy 89.8%, macro F1, and API latency (measure it, see below)
+Architecture diagram: the flow Kaggle data → training → model.pt → FastAPI → Docker → Render → client
+Risks and limitations: noisy labels, only 10 families so unrelated images still get a family, overconfident softmax scores, cold starts on the free tier
+Future work: more classes, higher resolution, cleaning bad images, the confidence-gap rule, ONNX for faster inference
